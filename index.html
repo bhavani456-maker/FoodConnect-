@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodConnect — Cozy Surplus Food App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated floating stickers -->
+  <div class="stickers" aria-hidden="true">
+    <span class="sticker s1">🍓</span>
+    <span class="sticker s2">🥐</span>
+    <span class="sticker s3">🍜</span>
+    <span class="sticker s4">🧁</span>
+    <span class="sticker s5">🌿</span>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-wrap">
+    <div class="login-card pop-in">
+      <div class="login-top">
+        <div class="brand-badge"><span>🥗</span><span>FoodConnect</span></div>
+        <button type="button" class="pill-btn theme-toggle">🌙 Cozy Dark</button>
+      </div>
+
+      <h1 class="cute-title">Share yummy extras,<br /><span>spread warm hugs.</span></h1>
+      <p class="muted-sm">Pick your role and hop right in.</p>
+
+      <div class="role-grid">
+        <button type="button" class="role-btn active" data-role="DONOR">
+          <span class="emoji-bounce">🍱</span><strong>Donor</strong><small>Post food</small>
+        </button>
+        <button type="button" class="role-btn" data-role="NGO">
+          <span class="emoji-bounce">🚚</span><strong>NGO</strong><small>Claim</small>
+        </button>
+        <button type="button" class="role-btn" data-role="ADMIN">
+          <span class="emoji-bounce">💖</span><strong>Impact</strong><small>Stats</small>
+        </button>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <label>
+          Name / Kitchen / NGO
+          <input type="text" id="login-name" placeholder="e.g., Berry & Basil Cafe" required />
+        </label>
+        <label>
+          Email
+          <input type="email" id="login-email" placeholder="hello@foodconnect.org" required />
+        </label>
+        <button type="submit" class="btn-candy">Let's Go ✨</button>
+      </form>
+      <button type="button" id="demo-fill-btn" class="pill-btn full-pill">🪄 Auto-fill Demo</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-badge"><span>🥗</span><span>FoodConnect</span></div>
+        <nav class="tabs">
+          <button type="button" class="tab-btn" data-tab="donor">🍱 Post</button>
+          <button type="button" class="tab-btn" data-tab="feed">🧺 Feed</button>
+          <button type="button" class="tab-btn" data-tab="map">🗺️ Map</button>
+          <button type="button" class="tab-btn" data-tab="impact">✨ Impact</button>
+        </nav>
+        <div class="top-actions">
+          <span id="user-pill" class="user-chip"></span>
+          <button type="button" class="pill-btn theme-toggle">🌙</button>
+          <button type="button" id="logout-btn" class="pill-btn">Switch</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap main-tight">
+      <!-- DONOR -->
+      <section id="tab-donor" class="tab-panel hidden">
+        <div class="grid-2">
+          <form id="food-form" class="bento form-stack">
+            <div class="section-head">
+              <h2>Post Surplus Food</h2>
+              <span class="tag-mint">Live Timer</span>
+            </div>
+            <label>
+              What's cooking?
+              <input type="text" id="food-title" placeholder="e.g., Warm paneer rolls & chutney" required />
+            </label>
+            <div class="row-2">
+              <label>
+                Servings
+                <input type="number" id="servings" min="1" max="5000" value="25" required />
+              </label>
+              <label>
+                Vibe / Type
+                <select id="food-type">
+                  <option value="Veg">🥦 Veg</option>
+                  <option value="Non-Veg">🍗 Non-Veg</option>
+                  <option value="Mixed">🍱 Mixed</option>
+                </select>
+              </label>
+            </div>
+            <div class="row-2">
+              <label>
+                Neighborhood
+                <select id="area">
+                  <option value="Koramangala">Koramangala</option>
+                  <option value="Indiranagar">Indiranagar</option>
+                  <option value="HSR Layout">HSR Layout</option>
+                  <option value="Jayanagar">Jayanagar</option>
+                  <option value="Whitefield">Whitefield</option>
+                  <option value="MG Road">MG Road</option>
+                  <option value="Electronic City">Electronic City</option>
+                  <option value="Malleshwaram">Malleshwaram</option>
+                </select>
+              </label>
+              <label>
+                Freshness Timer
+                <select id="pickup-minutes">
+                  <option value="45">🔥 Urgent 45m</option>
+                  <option value="60">⚡ 1 hr</option>
+                  <option value="120" selected>☀️ 2 hrs</option>
+                  <option value="240">🌙 4 hrs</option>
+                </select>
+              </label>
+            </div>
+            <div class="safety-strip">
+              <label class="check"><input type="checkbox" required /> Fresh & hygienic</label>
+              <label class="check"><input type="checkbox" required /> Sealed & safe</label>
+            </div>
+            <button type="submit" class="btn-candy">Drop Into Feed 💌</button>
+          </form>
+
+          <div class="bento">
+            <div class="section-head">
+              <h2>Your Drops</h2>
+              <span class="tag-peach">Tracker</span>
+            </div>
+            <div id="donor-history" class="cards-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEED -->
+      <section id="tab-feed" class="tab-panel hidden">
+        <div class="bar-row">
+          <h2>Available Pickups</h2>
+          <div class="filters">
+            <input type="search" id="search-input" placeholder="Search food or area..." />
+            <select id="filter-type">
+              <option value="ALL">All Types</option>
+              <option value="Veg">🥦 Veg</option>
+              <option value="Non-Veg">🍗 Non-Veg</option>
+              <option value="Mixed">🍱 Mixed</option>
+            </select>
+            <select id="filter-status">
+              <option value="ALL">All Status</option>
+              <option value="OPEN">Open</option>
+              <option value="CLAIMED">Claimed</option>
+              <option value="DELIVERED">Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div id="listings" class="cards-grid"></div>
+      </section>
+
+      <!-- MAP -->
+      <section id="tab-map" class="tab-panel hidden">
+        <div class="bar-row">
+          <h2>Live Map</h2>
+          <div class="legend">
+            <span><i class="dot mint"></i>Open</span>
+            <span><i class="dot honey"></i>Claimed</span>
+            <span><i class="dot berry"></i>Urgent</span>
+          </div>
+        </div>
+        <div class="bento map-box">
+          <div id="pickup-map"></div>
+        </div>
+      </section>
+
+      <!-- IMPACT -->
+      <section id="tab-impact" class="tab-panel hidden">
+        <div class="bar-row">
+          <h2>Cozy Impact</h2>
+          <button type="button" id="reset-demo" class="pill-btn">Reset Demo</button>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi k1"><span>🍽️</span><strong id="stat-meals">0</strong><small>Delivered</small></div>
+          <div class="kpi k2"><span>🧺</span><strong id="stat-active">0</strong><small>Open</small></div>
+          <div class="kpi k3"><span>🌱</span><strong id="stat-co2">0 kg</strong><small>CO₂ Saved</small></div>
+          <div class="kpi k4"><span>🤝</span><strong id="stat-claimed">0</strong><small>Claimed</small></div>
+        </div>
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="bento"><h3>🏆 Top Donors</h3><div id="top-donors" class="leaders"></div></div>
+          <div class="bento"><h3>💚 Top NGOs</h3><div id="top-ngos" class="leaders"></div></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="tiny-footer">Made with 🍓 & 💚 · FoodConnect</footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
